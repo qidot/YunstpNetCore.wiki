@@ -34,62 +34,62 @@ XX 地域部分， 如: Hans=中国, Hant=台湾
 
 ```c#
 public void ConfigureServices(IServiceCollection services)
-        {
-            //全球化-本地化
-            //指定本地化的resx配置的存放目录
-            services.AddLocalization(options => options.ResourcesPath = "Resources");
+{
+     //全球化-本地化
+     //指定本地化的resx配置的存放目录
+     services.AddLocalization(options => options.ResourcesPath = "Resources");
 
-            services.AddMvc()
-                .AddDataAnnotationsLocalization(options =>
-                {
-                    //API模式的时候,[这个在校验返回失败的时候,是无效的]
-                    //2.2进行了前置处理,所以需要特殊处理]
-                    options.DataAnnotationLocalizerProvider = (type, factory) =>
+     services.AddMvc()
+             .AddDataAnnotationsLocalization(options =>
+             {
+                 //API模式的时候,[这个在校验返回失败的时候,是无效的]
+                 //2.2进行了前置处理,所以需要特殊处理]
+                 options.DataAnnotationLocalizerProvider = (type, factory) =>
                         factory.Create(typeof(SharedResource));
-                })
-                .AddMvcLocalization()
-                .AddViewLocalization(LanguageViewLocationExpanderFormat.Suffix) //配置视图的 全球化-本地化
-                .SetCompatibilityVersion(CompatibilityVersion.Version_2_2)      
-                .ConfigureApiBehaviorOptions(
-                    //配置DataAnnotations的校验行为
-                    options => {
-                        options.InvalidModelStateResponseFactory = context =>
-                        {
-                            //全球化-本地化的驱动器(否则无法自动渲染本地化配置)
-                            var _localizer = context.HttpContext.RequestServices.GetRequiredService<IStringLocalizer<SharedResource>>();
-                            //设定参数校验行为的返回信息
-                            var problemDetails = new ValidationProblemDetails(context.ModelState);
-                            //从本地化中实例错误信息处理
-                            string errstr = "" + problemDetails.Errors.SelectMany(err => err.Value ).Aggregate("", (current, e) => current + "," + _localizer[e]);
-                            //去除掉最后一位的逗号
-                            errstr = errstr.Trim().Trim(',');
-                            //返回通用的信息类
-                            return new JsonResult(new { message=errstr});
-                        };
-                    }
-                );
-                
-            //全球化-本地化:::注册本地化服务，用于全局调用（单一实例）
-            services.AddSingleton<IStringLocalizer>((sp) =>
-            {
-                var sharedLocalizer = sp.GetRequiredService<IStringLocalizer<SharedResource>>();
-                return sharedLocalizer;
-            });
-
-            //全球化-本地化:::自定义支持的语言集合
-            services.Configure<RequestLocalizationOptions>(options =>
-            {
-                var supportedCultures = new List<CultureInfo>
+             })
+             .AddMvcLocalization()
+             .AddViewLocalization(LanguageViewLocationExpanderFormat.Suffix) //视图的 全球化-本地化
+             .SetCompatibilityVersion(CompatibilityVersion.Version_2_2)      
+             .ConfigureApiBehaviorOptions(
+                 //配置DataAnnotations的校验行为
+                 options => {
+                    options.InvalidModelStateResponseFactory = context =>
                     {
-                        new CultureInfo("en-US"),
-                        new CultureInfo("zh-Hans"),
-                        new CultureInfo("fr")
+                        //全球化-本地化的驱动器(否则无法自动渲染本地化配置)
+                        var _localizer = context.HttpContext.RequestServices.GetRequiredService<IStringLocalizer<SharedResource>>();
+                        //设定参数校验行为的返回信息
+                        var problemDetails = new ValidationProblemDetails(context.ModelState);
+                        //从本地化中实例错误信息处理
+                        string errstr = "" + problemDetails.Errors.SelectMany(err => err.Value ).Aggregate("", (current, e) => current + "," + _localizer[e]);
+                        //去除掉最后一位的逗号
+                        errstr = errstr.Trim().Trim(',');
+                        //返回通用的信息类
+                        return new JsonResult(new { message=errstr});
                     };
-                options.DefaultRequestCulture = new RequestCulture("zh-Hans");
-                options.SupportedCultures = supportedCultures;
-                options.SupportedUICultures = supportedCultures;
-            });
-        }
+                 }
+            );
+                
+        //全球化-本地化:::注册本地化服务，用于全局调用（单一实例）
+        services.AddSingleton<IStringLocalizer>((sp) =>
+        {
+            var sharedLocalizer = sp.GetRequiredService<IStringLocalizer<SharedResource>>();
+            return sharedLocalizer;
+        });
+
+        //全球化-本地化:::自定义支持的语言集合
+        services.Configure<RequestLocalizationOptions>(options =>
+        {
+            var supportedCultures = new List<CultureInfo>
+            {
+                 new CultureInfo("en-US"),
+                 new CultureInfo("zh-Hans"),
+                 new CultureInfo("fr")
+            };
+            options.DefaultRequestCulture = new RequestCulture("zh-Hans");
+            options.SupportedCultures = supportedCultures;
+            options.SupportedUICultures = supportedCultures;
+        });
+}
 ```
 
 
@@ -97,40 +97,32 @@ public void ConfigureServices(IServiceCollection services)
 > 中间件中设置支持哪些语言
 
 ```c#
- public void Configure(IApplicationBuilder app, IHostingEnvironment env)
-        {
-            if (env.IsDevelopment())
-            {
-                app.UseDeveloperExceptionPage();
-            }
-            else
-            {
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-                app.UseHsts();
-            }
+public void Configure(IApplicationBuilder app, IHostingEnvironment env)
+{
+     //....
 
-            #region 全球化-本地化
-            var supportedCultures = new[] {
-                new CultureInfo("en-US"),
-                new CultureInfo("zh-Hans"),
-                new CultureInfo("fr")
-            };
+     #region 全球化-本地化
+     var supportedCultures = new[] {
+            new CultureInfo("en-US"),
+            new CultureInfo("zh-Hans"),
+            new CultureInfo("fr")
+     };
 
-            app.UseRequestLocalization(new RequestLocalizationOptions
-            {
-                DefaultRequestCulture = new RequestCulture("zh-Hans"),
-                // Formatting numbers, dates, etc.
-                SupportedCultures = supportedCultures,
-                // UI strings that we have localized.
-                SupportedUICultures = supportedCultures
+     app.UseRequestLocalization(new RequestLocalizationOptions
+     {
+           DefaultRequestCulture = new RequestCulture("zh-Hans"),
+           // Formatting numbers, dates, etc.
+           SupportedCultures = supportedCultures,
+           // UI strings that we have localized.
+           SupportedUICultures = supportedCultures
                 
-            });
-            #endregion
+     });
+     #endregion
 
-            app.UseStaticFiles();
-            app.UseHttpsRedirection();
-            app.UseMvc();
-        }
+     app.UseStaticFiles();
+     app.UseHttpsRedirection();
+     app.UseMvc();
+}
 ```
 
 
@@ -214,17 +206,17 @@ public ActionResult loc()
 ```c#
 public class AppDemoDTO
 {
-        //主键
-        public int Id { set; get; } //int(10) UNSIGNED  自增编号 
+    //主键
+    public int Id { set; get; } //int(10) UNSIGNED  自增编号 
 
-				//这个我们用了多语言看下效果
-        [Range(-1, 120, ErrorMessage = "age not more.")]
-        public int Age { set; get; } = -1; //int(10) UNSIGNED  年龄 
+		//这个我们用了多语言看下效果
+    [Range(-1, 120, ErrorMessage = "age not more.")]
+    public int Age { set; get; } = -1; //int(10) UNSIGNED  年龄 
 
 
-        [Required(ErrorMessage ="不能为空")]
-        [StringLength(50, MinimumLength = 0, ErrorMessage = "name not empty")]
-        public string Name { set; get; } //varchar(50)  名称 
+    [Required(ErrorMessage ="不能为空")]
+    [StringLength(50, MinimumLength = 0, ErrorMessage = "name not empty")]
+    public string Name { set; get; } //varchar(50)  名称 
 }
 ```
 
