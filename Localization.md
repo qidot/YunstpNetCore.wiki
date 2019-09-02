@@ -159,15 +159,15 @@ public ActionResult loc()
 
 中文请求示例图
 
-![image-20190902161309771](/Users/wangzh/my/netProjects/yunstp/YunstpNetCore.wiki/images/image-20190902161309771.png)
+![image-20190902161309771](images/image-20190902161309771.png)
 
 英文请求示例图
 
-![image-20190902161218065](/Users/wangzh/my/netProjects/yunstp/YunstpNetCore.wiki/images/image-20190902161218065.png)
+![image-20190902161218065](images/image-20190902161218065.png)
 
 法文请求示例图
 
-![image-20190902161405559](/Users/wangzh/my/netProjects/yunstp/YunstpNetCore.wiki/images/image-20190902161405559.png)
+![image-20190902161405559](images/image-20190902161405559.png)
 
 
 
@@ -243,15 +243,15 @@ public class AppDemoDTO
 
 中文请求示例图
 
-![image-20190902162502395](/Users/wangzh/my/netProjects/yunstp/YunstpNetCore.wiki/images/image-20190902162502395.png)
+![image-20190902162502395](images/image-20190902162502395.png)
 
 英文请求示例图
 
-![image-20190902162434203](/Users/wangzh/my/netProjects/yunstp/YunstpNetCore.wiki/images/image-20190902162434203.png)
+![image-20190902162434203](images/image-20190902162434203.png)
 
 法文请求示例图
 
-![image-20190902162524516](/Users/wangzh/my/netProjects/yunstp/YunstpNetCore.wiki/images/image-20190902162524516.png)
+![image-20190902162524516](images/image-20190902162524516.png)
 
 
 
