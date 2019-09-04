@@ -89,7 +89,6 @@ public class ValuesController : Controller
         this.GetLogger().Error($"NLog自定义输出====>{message}");
         return Ok("ok");
     }
-}
 ```
 
 
@@ -165,7 +164,7 @@ public static class MyLogExtensions {
 }     
 ```
 
-注: <i style="color:#ff2222;">用法,可以参见第4小点中的使用</i>
+注: <font style="color:#ff2222;">用法,可以参见第4小点中的使用</font>
 
 
 
